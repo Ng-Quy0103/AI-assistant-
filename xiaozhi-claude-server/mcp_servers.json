@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "memory-example": {
+      "enabled": false,
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory"
+      ],
+      "description": "MCP Server bộ nhớ đồ thị tri thức chính thức của Anthropic (cần bật enabled: true)"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "xiaozhi-claude-mcp-server",
+  "version": "1.0.0",
+  "description": "Máy chủ XiaoZhi ESP32 tích hợp Claude AI & Model Context Protocol (MCP) hai chiều (Thiết bị ESP32 + Cloud MCP)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@huggingface/transformers": "^3.4.0",
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mpg123-decoder": "^0.4.6",
+    "msedge-tts": "^2.0.4",
+    "multer": "^2.0.0",
+    "opusscript": "^0.1.1",
+    "ws": "^8.18.1"
+  }
+}

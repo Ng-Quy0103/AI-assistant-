@@ -1,0 +1,17 @@
+# ===== BÍ MẬT: tuyệt đối không đưa lên GitHub =====
+.env
+*.env
+xiaozhi-claude-server/data/config.json
+xiaozhi-claude-server/data/memories.json
+xiaozhi-claude-server/data/last_mic.wav
+
+# ===== File sinh ra tự động / tải lại được =====
+node_modules/
+xiaozhi-claude-server/data/models/
+xiaozhi-esp32-main/build/
+xiaozhi-esp32-main/managed_components/
+xiaozhi-esp32-main/.cache/
+flash_download_tool_3.9.7/logs/
+flash_download_tool_3.9.7/dl_temp/
+*.log
+Thumbs.db

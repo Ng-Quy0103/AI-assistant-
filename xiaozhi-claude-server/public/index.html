@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XiaoZhi AI + MCP Control Center</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #192444;
+      --border: #283663;
+      --accent: #d97757;
+      --accent-hover: #e68a6b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #16203d 0%, #1e1633 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--accent); display: grid; place-items: center;
+      font-size: 22px; font-weight: bold; color: #fff;
+    }
+    .brand h1 { margin: 0; font-size: 20px; }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .ota-banner {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ota-banner code {
+      background: #090d1a;
+      padding: 5px 10px;
+      border-radius: 6px;
+      color: #86efac;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    @media (max-width: 1024px) { .container { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 16.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    label {
+      display: block; font-size: 12.5px; color: var(--muted);
+      margin-bottom: 5px; font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0c1224;
+      color: var(--text); font-size: 13.5px; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 105px; }
+    .field { margin-bottom: 12px; }
+    button {
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 8px; padding: 9px 15px; font-size: 13.5px;
+      font-weight: 600; cursor: pointer; transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); }
+    button.secondary:hover { background: #23315c; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .pill.ok { background: rgba(34,197,94,0.16); color: #4ade80; }
+    .pill.warn { background: rgba(234,179,8,0.18); color: #facc15; }
+    .pill.err { background: rgba(239,68,68,0.18); color: #f87171; }
+    .tool-tag {
+      display: inline-block; background: #0c1328; border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px; margin: 3px; font-size: 12px; color: #93c5fd;
+    }
+    .chat-box {
+      height: 290px; overflow-y: auto; background: #090e1d;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg { max-width: 86%; padding: 9px 13px; border-radius: 11px; font-size: 13.5px; word-break: break-word; }
+    .msg.user { align-self: flex-end; background: #27396b; }
+    .msg.assistant { align-self: flex-start; background: #1a2442; border: 1px solid #2e3f73; }
+    .msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .log-box {
+      height: 230px; overflow-y: auto; background: #070b16;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: Consolas, monospace; font-size: 12px; color: #a5b4fc;
+    }
+    .log-line { margin-bottom: 4px; border-bottom: 1px dashed rgba(255,255,255,0.05); padding-bottom: 3px; }
+    .status-toast { margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13px; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">🤖</div>
+      <div>
+        <h1>XiaoZhi ESP32 — AI + MCP Server (Tích Hợp Sẵn Free AI, Gemini & Claude)</h1>
+        <p>Đã cấu hình sẵn 100% — Cắm mạch nạp Firmware là dùng ngay lập tức, không bắt buộc nhập API Key!</p>
+      </div>
+    </div>
+    <div class="ota-banner">
+      <span style="font-size:13px;font-weight:600;">Đã gắn sẵn vào Firmware mới:</span>
+      <code id="otaUrlText">Đang tải...</code>
+      <button class="secondary" onclick="copyOtaUrl()" style="padding:6px 11px;font-size:12.5px;">Sao chép</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div>
+      <div class="card">
+        <h2>
+          <span>1. Bộ Não AI & Giọng Nói (Chạy Ngay Không Cần Key!)</span>
+          <span id="keyStatusPill" class="pill ok">🟢 Đang hoạt động</span>
+        </h2>
+
+        <div class="field">
+          <label>Chế độ Bộ Não AI</label>
+          <select id="llmProvider" onchange="toggleProviderFields()">
+            <option value="auto">✨ Tự động thông minh (Dùng ngay Free AI 0 cần Key; nếu dán Key Gemini/Claude sẽ tự nâng cấp)</option>
+            <option value="free">🆓 AI Miễn Phí Tích Hợp Sẵn (Pollinations OpenAI-Fast — Không cần API Key, hỗ trợ đầy đủ MCP)</option>
+            <option value="gemini">💎 Google Gemini API (gemini-2.5-flash / gemini-2.5-pro)</option>
+            <option value="anthropic">🧠 Anthropic Claude API (claude-sonnet-4 / claude-3-7-sonnet)</option>
+            <option value="openai_compatible">🌐 OpenRouter / Proxy chuẩn OpenAI</option>
+          </select>
+        </div>
+
+        <div id="geminiBox" class="grid-2">
+          <div class="field">
+            <label>Google Gemini API Key (Tuỳ chọn — lấy tại aistudio.google.com/apikey)</label>
+            <input id="geminiApiKey" type="password" placeholder="AIzaSy... (Để trống hệ thống vẫn chạy Free AI bình thường!)" />
+          </div>
+          <div class="field">
+            <label>Mô hình Gemini</label>
+            <input id="geminiModel" list="geminiModelsList" placeholder="gemini-3-flash-preview" />
+            <datalist id="geminiModelsList">
+              <option value="gemini-3-flash-preview">Gemini 3 Flash (Nhanh, thông minh, ổn định nhất)</option>
+              <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+              <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro</option>
+            </datalist>
+          </div>
+        </div>
+
+        <div id="anthropicBox" class="grid-2">
+          <div class="field">
+            <label>Anthropic Claude API Key (Tuỳ chọn)</label>
+            <input id="anthropicApiKey" type="password" placeholder="sk-ant-... (Để trống nếu dùng Free AI hoặc Gemini)" />
+          </div>
+          <div class="field">
+            <label>Mô hình Claude</label>
+            <input id="claudeModel" placeholder="claude-sonnet-4-20250514" />
+          </div>
+        </div>
+
+        <div id="openaiCompatBox" class="grid-2" style="display:none;">
+          <div class="field">
+            <label>OpenRouter / Proxy API Key</label>
+            <input id="openaiCompatibleApiKey" type="password" placeholder="sk-or-v1-..." />
+          </div>
+          <div class="field">
+            <label>OpenAI-Compatible Base URL</label>
+            <input id="openaiCompatibleBaseUrl" placeholder="https://openrouter.ai/api/v1" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Nhận diện giọng nói (STT)</label>
+            <select id="sttProvider">
+              <option value="auto">Tự động (Local Whisper ONNX cài sẵn Offline — không cần Key!)</option>
+              <option value="groq">Groq Whisper-Large-V3-Turbo (Nếu có Groq Key)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Giọng đọc AI tiếng Việt (Neural TTS)</label>
+            <select id="edgeTtsVoice">
+              <option value="vi-VN-HoaiMyNeural">Hoài My Neural (Nữ - Tự nhiên, truyền cảm)</option>
+              <option value="vi-VN-NamMinhNeural">Nam Minh Neural (Nam - Trầm ấm, rõ ràng)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>System Prompt (Tính cách & quy tắc sử dụng MCP)</label>
+          <textarea id="systemPrompt"></textarea>
+        </div>
+
+        <div class="field">
+          <label>🎓 Huấn luyện AI: kiến thức riêng (tên bạn, công ty, sản phẩm, quy tắc trả lời... mỗi ý một dòng)</label>
+          <textarea id="knowledge" placeholder="Ví dụ:&#10;Chủ nhân tên là Quý, làm ở công ty LEDB.&#10;Khi được hỏi giá sản phẩm A thì trả lời 500 nghìn đồng."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button onclick="saveSettings()">💾 Lưu cấu hình</button>
+          <button class="secondary" onclick="testClaudeConnection()">⚡ Kiểm tra phản hồi AI ngay</button>
+        </div>
+        <div id="configToast" class="status-toast"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>2. Quản lý Công cụ MCP (Phần cứng + Tích hợp sẵn + Mở rộng)</span>
+        </h2>
+        <div id="builtinToolsList" style="margin-bottom:10px;"></div>
+        <div class="field">
+          <label>Cấu hình MCP Servers mở rộng (mcp_servers.json)</label>
+          <textarea id="mcpServersJson" style="font-family:Consolas,monospace;min-height:130px;"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="secondary" onclick="saveAndReloadMcp()">🔄 Lưu & Nạp lại MCP Servers</button>
+        </div>
+        <div id="externalMcpStatus" style="margin-top:10px;font-size:13px;"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>
+          <span>3. Trạng thái Mạch ESP32-S3 & MCP Phần Cứng</span>
+          <span id="deviceCountPill" class="pill warn">0 phiên thoại</span>
+        </h2>
+        <div id="micMeterWrap" style="margin-bottom:10px;padding:8px 12px;background:#090e1d;border-radius:8px;border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+            <span>🎤 Tín hiệu Micro ESP32 trực tiếp:</span>
+            <strong id="micRmsLabel" style="color:#94a3b8;">Chờ mạch bấm nút BOOT để nói...</strong>
+          </div>
+          <div style="height:8px;background:#1e293b;border-radius:999px;overflow:hidden;">
+            <div id="micBarFill" style="height:100%;width:0%;background:#22c55e;transition:width 0.15s;"></div>
+          </div>
+        </div>
+        <div id="devicesContainer" style="font-size:13px;color:var(--muted);">
+          Đang chờ mạch ESP32-S3 kết nối... (Sau khi nạp <code>Firmware_v2.0.2_AI_MCP_READY_bread-compact-wifi-lcd-240x240.bin</code> và nối Wi-Fi, mạch sẽ tự động hiện lên tại đây!).
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>4. Chat & Nghe thử Giọng đọc Tiểu Trí (kèm MCP trực tiếp)</span>
+          <button class="secondary" onclick="clearWebChat()" style="padding:4px 10px;font-size:12px;">Xoá hội thoại</button>
+        </h2>
+        <div id="chatBox" class="chat-box">
+          <div class="msg assistant">
+            <div class="meta">Tiểu Trí (AI + MCP)</div>
+            Hệ thống đã sẵn sàng 100% không cần API key! Bạn có thể gõ thử ngay câu hỏi vào đây (ví dụ: "Mấy giờ rồi?", "Thời tiết Hà Nội thế nào?", "Chỉnh âm lượng loa lên 80") để nghe giọng đọc và kiểm tra MCP!
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="chatInput" placeholder="Gõ tin nhắn test ngay (VD: Thời tiết Đà Nẵng hôm nay thế nào?)..." onkeydown="if(event.key==='Enter')sendWebChat()" />
+          <button onclick="sendWebChat()" id="sendChatBtn">Gửi</button>
+        </div>
+        <audio id="ttsAudioPlayer" controls style="width:100%;height:34px;margin-top:10px;display:none;"></audio>
+      </div>
+
+      <div class="card">
+        <h2><span>5. Nhật ký thời gian thực (OTA / WebSocket / MCP)</span></h2>
+        <div id="logBox" class="log-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentOtaUrl = '';
+
+    function toggleProviderFields() {
+      const p = document.getElementById('llmProvider').value;
+      document.getElementById('geminiBox').style.display = (p === 'auto' || p === 'gemini') ? 'grid' : 'none';
+      document.getElementById('anthropicBox').style.display = (p === 'auto' || p === 'anthropic') ? 'grid' : 'none';
+      document.getElementById('openaiCompatBox').style.display = p === 'openai_compatible' ? 'grid' : 'none';
+    }
+
+    function showToast(msg, ok = true) {
+      const el = document.getElementById('configToast');
+      el.style.display = 'block';
+      el.style.background = ok ? 'rgba(34,197,94,0.16)' : 'rgba(239,68,68,0.18)';
+      el.style.color = ok ? '#4ade80' : '#f87171';
+      el.textContent = msg;
+    }
+
+    function copyOtaUrl() {
+      if (!currentOtaUrl) return;
+      navigator.clipboard.writeText(currentOtaUrl);
+      alert('Đã sao chép:\n' + currentOtaUrl);
+    }
+
+    function collectFormConfig() {
+      return {
+        llmProvider: document.getElementById('llmProvider').value,
+        geminiApiKey: document.getElementById('geminiApiKey').value.trim(),
+        geminiModel: document.getElementById('geminiModel').value.trim() || 'gemini-2.5-flash',
+        anthropicApiKey: document.getElementById('anthropicApiKey').value.trim(),
+        claudeModel: document.getElementById('claudeModel').value.trim() || 'claude-sonnet-4-20250514',
+        openaiCompatibleApiKey: document.getElementById('openaiCompatibleApiKey').value.trim(),
+        openaiCompatibleBaseUrl: document.getElementById('openaiCompatibleBaseUrl').value.trim(),
+        sttProvider: document.getElementById('sttProvider').value,
+        edgeTtsVoice: document.getElementById('edgeTtsVoice').value,
+        systemPrompt: document.getElementById('systemPrompt').value,
+        knowledge: document.getElementById('knowledge').value
+      };
+    }
+
+    async function loadInitialState() {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+
+      currentOtaUrl = data.otaUrl;
+      document.getElementById('otaUrlText').textContent = data.otaUrl;
+
+      const c = data.config;
+      document.getElementById('llmProvider').value = c.llmProvider || 'auto';
+      document.getElementById('geminiApiKey').value = c.geminiApiKey || '';
+      document.getElementById('geminiModel').value = c.geminiModel || 'gemini-2.5-flash';
+      document.getElementById('anthropicApiKey').value = c.anthropicApiKey || '';
+      document.getElementById('claudeModel').value = c.claudeModel || 'claude-sonnet-4-20250514';
+      document.getElementById('openaiCompatibleApiKey').value = c.openaiCompatibleApiKey || '';
+      document.getElementById('openaiCompatibleBaseUrl').value = c.openaiCompatibleBaseUrl || 'https://openrouter.ai/api/v1';
+      document.getElementById('sttProvider').value = c.sttProvider || 'auto';
+      document.getElementById('edgeTtsVoice').value = c.edgeTtsVoice || 'vi-VN-HoaiMyNeural';
+      document.getElementById('systemPrompt').value = c.systemPrompt || '';
+      document.getElementById('knowledge').value = c.knowledge || '';
+      toggleProviderFields();
+
+      const pill = document.getElementById('keyStatusPill');
+      pill.className = 'pill ok';
+      pill.textContent = '🟢 ' + (data.activeAiLabel || 'Sẵn sàng');
+
+      renderBuiltinTools(data.builtinTools || []);
+      renderDevices(data.activeSessions || [], data.knownDevices || []);
+      renderExternalMcpStatus(data.externalMcpServers || []);
+      (data.recentLogs || []).forEach(appendLog);
+
+      const mcpRes = await fetch('/api/mcp-servers');
+      const mcpData = await mcpRes.json();
+      document.getElementById('mcpServersJson').value = JSON.stringify(mcpData.config, null, 2);
+    }
+
+    function renderBuiltinTools(tools) {
+      const box = document.getElementById('builtinToolsList');
+      box.innerHTML = '<div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Công cụ MCP thông minh bật sẵn:</div>' +
+        tools.map((t) => `<span class="tool-tag" title="${t.description}">⚡ ${t.name}</span>`).join('');
+    }
+
+    function renderExternalMcpStatus(list) {
+      const box = document.getElementById('externalMcpStatus');
+      box.innerHTML = list.map((s) => {
+        const cls = s.status === 'connected' ? 'ok' : (s.status === 'disabled' ? 'warn' : 'err');
+        return `<div style="margin-bottom:6px;"><span class="pill ${cls}">${s.name}: ${s.status} (${s.toolCount} tools)</span></div>`;
+      }).join('');
+    }
+
+    function renderDevices(activeSessions, knownDevices) {
+      const pill = document.getElementById('deviceCountPill');
+      pill.className = activeSessions.length > 0 ? 'pill ok' : 'pill warn';
+      pill.textContent = `${activeSessions.length} phiên thoại active / ${knownDevices.length} mạch đã nhận`;
+
+      const box = document.getElementById('devicesContainer');
+      if (activeSessions.length === 0 && knownDevices.length === 0) return;
+
+      let html = '';
+      for (const s of activeSessions) {
+        const toolsHtml = (s.mcpTools || []).map((t) => `<span class="tool-tag">🔧 ${t.name}</span>`).join('');
+        html += `<div style="background:#0c1328;border:1px solid #283663;border-radius:10px;padding:11px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;">
+            <strong style="color:#4ade80;">🟢 Đang kết nối kênh thoại: ${s.deviceId}</strong>
+            <span style="font-size:12px;color:#94a3b8;">${s.boardInfo?.name || 'ESP32-S3'}</span>
+          </div>
+          <div style="margin-top:6px;">${toolsHtml || 'Đang đồng bộ MCP...'}</div>
+        </div>`;
+      }
+      for (const d of knownDevices) {
+        if (activeSessions.some((s) => s.deviceId === d.deviceId)) continue;
+        html += `<div style="background:#0c1328;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-bottom:6px;">
+          <strong>⚪ Sẵn sàng (Standby): ${d.deviceId}</strong> — <span>${d.boardName} (v${d.firmwareVersion})</span>
+        </div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    async function saveSettings() {
+      const cfg = collectFormConfig();
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cfg)
+      });
+      const data = await res.json();
+      if (data.success) {
+        await loadInitialState();
+        showToast('Đã lưu cấu hình thành công!', true);
+      } else {
+        showToast('Lỗi: ' + data.error, false);
+      }
+    }
+
+    async function testClaudeConnection() {
+      showToast('Đang kiểm tra phản hồi AI...', true);
+      const cfg = collectFormConfig();
+      const res = await fetch('/api/test-claude', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cfg)
+      });
+      const data = await res.json();
+      await loadInitialState();
+      if (data.success) {
+        showToast(`AI phản hồi mượt mà (${data.latencyMs}ms): "${data.reply}"`, true);
+      } else {
+        showToast(`Lỗi: ${data.error}`, false);
+      }
+    }
+
+    async function saveAndReloadMcp() {
+      let parsed;
+      try {
+        parsed = JSON.parse(document.getElementById('mcpServersJson').value);
+      } catch (e) {
+        alert('JSON không hợp lệ: ' + e.message);
+        return;
+      }
+      const res = await fetch('/api/mcp-servers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(parsed)
+      });
+      const data = await res.json();
+      if (data.success) {
+        renderExternalMcpStatus(data.status || []);
+        alert('Đã nạp lại MCP Servers thành công!');
+      }
+    }
+
+    function appendChatBubble(role, text, extraMeta = '') {
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = (role === 'user' ? 'Bạn' : 'Tiểu Trí') + (extraMeta ? ` • ${extraMeta}` : '');
+      const body = document.createElement('div');
+      body.textContent = text;
+      div.appendChild(meta);
+      div.appendChild(body);
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendWebChat() {
+      const input = document.getElementById('chatInput');
+      const btn = document.getElementById('sendChatBtn');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      appendChatBubble('user', text);
+      btn.disabled = true;
+      btn.textContent = 'Đang nghĩ...';
+
+      try {
+        const res = await fetch('/api/web-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, withAudio: true })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          appendChatBubble('assistant', '❌ Lỗi: ' + data.error);
+        } else {
+          const toolsUsed = (data.toolCalls || [])
+            .filter((t) => t.phase === 'start')
+            .map((t) => t.tool)
+            .join(', ');
+          appendChatBubble('assistant', data.reply, `${data.emotion || 'happy'}${toolsUsed ? ' | MCP: ' + toolsUsed : ''}`);
+          if (data.audioBase64) {
+            const player = document.getElementById('ttsAudioPlayer');
+            player.style.display = 'block';
+            player.src = 'data:audio/mp3;base64,' + data.audioBase64;
+            player.play().catch(() => {});
+          }
+        }
+      } catch (err) {
+        appendChatBubble('assistant', '❌ Lỗi kết nối: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Gửi';
+      }
+    }
+
+    async function clearWebChat() {
+      await fetch('/api/web-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resetHistory: true })
+      });
+      document.getElementById('chatBox').innerHTML = '';
+      appendChatBubble('assistant', 'Đã làm mới lịch sử trò chuyện!');
+    }
+
+    function appendLog(entry) {
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      div.className = 'log-line';
+      const t = entry.time ? new Date(entry.time).toLocaleTimeString('vi-VN') : '';
+      div.textContent = `[${t}] [${entry.deviceId || 'Server'}] ${entry.message}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function subscribeEvents() {
+      const es = new EventSource('/api/events');
+      es.addEventListener('log', (e) => appendLog(JSON.parse(e.data)));
+      es.addEventListener('devices', (e) => {
+        const d = JSON.parse(e.data);
+        renderDevices(d.activeSessions || [], d.knownDevices || []);
+      });
+      es.addEventListener('mic', (e) => {
+        const d = JSON.parse(e.data);
+        const pct = Math.min(100, Math.round((d.rms / 800) * 100));
+        document.getElementById('micBarFill').style.width = pct + '%';
+        document.getElementById('micBarFill').style.background = d.rms === 0 ? '#ef4444' : (d.speaking ? '#22c55e' : '#eab308');
+        document.getElementById('micRmsLabel').textContent = d.rms === 0
+          ? 'RMS = 0 (Kiểm tra dây INMP441 & chân L/R nối GND!)'
+          : `RMS = ${d.rms} ${d.speaking ? '(Đang bắt giọng nói!)' : '(Đang nghe nền)'}`;
+      });
+      es.addEventListener('chat', (e) => {
+        const d = JSON.parse(e.data);
+        appendChatBubble(d.role, `[Từ mạch ${d.deviceId}] ${d.text}`);
+      });
+    }
+
+    loadInitialState().then(subscribeEvents);
+  </script>
+</body>
+</html>
